@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Citation Check: current citations, h-index and i10 for any researcher | VitastaIQ</title>
+  <meta name="description" content="Free tool: look up any researcher by name or ORCID and see current citations, h-index, i10-index and citations per paper from three open sources side by side.">
+  <link rel="canonical" href="https://deepstatistix.github.io/vitastaiq/demo/citations/">
+  <meta property="og:site_name" content="VitastaIQ">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Open Citation Check | VitastaIQ">
+  <meta property="og:description" content="Current citations, h-index and i10 for any researcher, from three open sources side by side.">
+  <meta property="og:url" content="https://deepstatistix.github.io/vitastaiq/demo/citations/">
+  <meta property="og:image" content="https://deepstatistix.github.io/vitastaiq/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root { color-scheme: dark; --bg:#070b14; --bg2:#0d1424; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.09); --fg:#e9eef7; --muted:#8c9ab3; --a:#22d3c5; --b:#6aa8ff; --warm:#ffb454; --bad:#ff7b7b; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; min-height:100vh;
+      background: radial-gradient(900px 500px at 85% -10%, rgba(34,211,197,.14), transparent 60%), radial-gradient(700px 420px at -10% 10%, rgba(106,168,255,.13), transparent 60%), linear-gradient(var(--bg), var(--bg2)) fixed; }
+    a { color:var(--a); }
+    .wrap { max-width:1000px; margin:0 auto; padding:22px 16px 60px; }
+    .glass { background:var(--card); border:1px solid var(--line); border-radius:16px; }
+    header { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:24px; }
+    .logo { font-weight:750; } .logo b { background:linear-gradient(90deg,var(--a),var(--b)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .logo a { color:var(--muted); font-weight:500; text-decoration:none; font-size:.9rem; margin-left:10px; }
+    h1 { font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.12; margin:0 0 10px; letter-spacing:-.02em; }
+    h1 span { background:linear-gradient(90deg,var(--a),var(--b)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    h2 { font-size:1.25rem; margin:34px 0 8px; }
+    .lede { color:var(--muted); font-size:1.05rem; margin:0 0 20px; max-width:720px; }
+    .search { display:flex; flex-wrap:wrap; gap:10px; padding:16px; }
+    .search input[type=text] { flex:1 1 260px; font:inherit; color:var(--fg); background:#05080f; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+    .search input:focus-visible, button:focus-visible, select:focus-visible { outline:2px solid var(--a); outline-offset:2px; }
+    .btn { font:600 .95rem system-ui,sans-serif; color:#04121a; background:linear-gradient(90deg,var(--a),var(--b)); border:0; border-radius:12px; padding:12px 20px; cursor:pointer; }
+    .btn.ghost { color:var(--fg); background:transparent; border:1px solid var(--line); font-weight:500; }
+    .btn[disabled] { opacity:.5; cursor:wait; }
+    .hint { color:var(--muted); font-size:.85rem; margin:8px 2px 0; }
+    #status { min-height:1.6em; margin:14px 2px 0; color:var(--muted); font-size:.92rem; }
+    #status.err { color:var(--bad); }
+    .cands { display:grid; gap:10px; margin-top:12px; }
+    .cand { padding:14px 16px; display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between; }
+    .cand h3 { margin:0; font-size:1.05rem; }
+    .cand small { color:var(--muted); display:block; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.86rem; color:var(--muted); margin-top:4px; }
+    .chips b { color:var(--fg); }
+    .who { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between; padding:16px 18px; margin-top:18px; }
+    .who h2 { margin:0; font-size:1.4rem; }
+    .who small { color:var(--muted); }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:14px 0; }
+    .card { padding:14px 16px; }
+    .card .n { font-size:1.9rem; font-weight:750; line-height:1.15; background:linear-gradient(90deg,var(--a),var(--b)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .card .l { color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; }
+    .src { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 2px; font-size:.9rem; }
+    .src label { cursor:pointer; border:1px solid var(--line); border-radius:999px; padding:6px 14px; color:var(--fg); }
+    .src input { position:absolute; opacity:0; }
+    .src input:checked + span { color:#04121a; }
+    .src label:has(input:checked) { background:linear-gradient(90deg,var(--a),var(--b)); color:#04121a; border-color:transparent; font-weight:650; }
+    .src label:has(input:focus-visible) { outline:2px solid var(--a); outline-offset:2px; }
+    #chart { padding:14px 16px 8px; }
+    #chart svg { width:100%; height:auto; display:block; }
+    .tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
+    .tools select, .tools input[type=text] { font:inherit; font-size:.9rem; color:var(--fg); background:#05080f; border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+    .tools input[type=text] { flex:1 1 220px; }
+    .tw { overflow-x:auto; padding:4px 8px; }
+    table { width:100%; border-collapse:collapse; font-size:.88rem; min-width:760px; }
+    th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-size:.74rem; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    td.best { font-weight:700; color:var(--a); }
+    td.na { color:var(--muted); }
+    .jr { color:var(--muted); font-size:.8rem; display:block; }
+    .tag { font-size:.7rem; border:1px solid var(--warm); color:var(--warm); border-radius:999px; padding:0 6px; margin-left:6px; }
+    .call { padding:14px 18px; border-left:3px solid var(--warm); border-radius:8px; background:rgba(0,0,0,.22); margin:14px 0; font-size:.92rem; }
+    .call ul { margin:6px 0 0; padding-left:18px; } .call li { margin-bottom:4px; }
+    .note { color:var(--muted); font-size:.82rem; margin-top:34px; border-top:1px solid var(--line); padding-top:14px; }
+    .chk { display:inline-flex; gap:8px; align-items:center; cursor:pointer; font-size:.9rem; margin:8px 0 0; color:var(--fg); }
+    .chk input { width:18px; height:18px; accent-color:#22d3c5; }
+    #sugg { padding:14px 16px; margin-top:14px; border-left:3px solid var(--a); }
+    #sugg h3 { margin:0 0 2px; font-size:1rem; }
+    #sugg .row { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; padding:8px 0; border-top:1px solid var(--line); }
+    #sugg .row:first-of-type { border-top:0; }
+    #sugg small { color:var(--muted); display:block; }
+    .btn.sm { padding:8px 14px; font-size:.85rem; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo">Vitasta<b>IQ</b> <span style="color:var(--muted);font-weight:500">/ Tools</span><a href="../../index.html">&larr; Home</a><a href="../../tests/index.html">Test chooser</a><a href="../samplesize/index.html">Sample Size Calculator</a></div></header>
+
+  <h1>Open <span>Citation Check</span></h1>
+  <p class="lede">Look up any researcher and see current citations, h-index and i10-index, with every paper's count from open sources side by side. Free, no sign-up.</p>
+
+  <form id="f" class="glass search" autocomplete="off">
+    <input id="q" type="text" placeholder="Researcher name, or ORCID (0000-0002-1825-0097)" aria-label="Researcher name or ORCID" required>
+    <button class="btn" id="go" type="submit">Search</button>
+  </form>
+  <p class="hint">An ORCID gives the most exact match. Names can match several people, so you will choose the right profile next.</p>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="cands" class="cands"></div>
+
+  <section id="result" hidden>
+    <div class="glass who">
+      <div><h2 id="rname"></h2><small id="rmeta"></small></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost" id="addprof" type="button">My papers are split across another profile</button>
+        <button class="btn ghost" id="csv" type="button">Download CSV</button>
+      </div>
+    </div>
+
+    <div class="glass" id="sugg" hidden></div>
+
+    <h2>Source for the totals</h2>
+    <div class="src" id="srcsel" role="radiogroup" aria-label="Citation source">
+      <label><input type="radio" name="src" value="best" checked><span>Highest of the sources</span></label>
+      <label><input type="radio" name="src" value="oa"><span>OpenAlex</span></label>
+      <label><input type="radio" name="src" value="cr"><span>Crossref</span></label>
+      <label><input type="radio" name="src" value="s2"><span>Semantic Scholar</span></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="onlyart"> Hide datasets, software and preprints</label>
+    <div class="cards" id="cards"></div>
+    <div class="glass" id="chart"></div>
+    <p class="hint" id="cover"></p>
+    <p><button class="btn ghost" id="s2btn" type="button">Also check Semantic Scholar for the 40 most cited papers (about a minute)</button></p>
+
+    <h2>Papers</h2>
+    <div class="tools">
+      <input type="text" id="filt" placeholder="Filter by title or journal" aria-label="Filter papers">
+      <select id="sort" aria-label="Sort papers"><option value="best">Most cited</option><option value="year">Newest first</option><option value="title">Title A to Z</option></select>
+      <span class="hint" id="count" style="margin:0"></span>
+    </div>
+    <div class="glass tw"><table>
+      <thead><tr><th>Paper</th><th class="num">Year</th><th class="num">OpenAlex</th><th class="num">Crossref</th><th class="num">Semantic Scholar</th><th class="num">Used</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+
+    <h2>A paper is missing or a count looks low?</h2>
+    <form id="fd" class="glass search" autocomplete="off">
+      <input id="doi" type="text" placeholder="Paste a DOI, e.g. 10.1038/nature14539" aria-label="DOI to add">
+      <button class="btn" type="submit">Add paper</button>
+    </form>
+  </section>
+
+  <h2>How to read these numbers</h2>
+  <div class="call">
+    <ul>
+      <li><b>There is no single true citation count.</b> Each database counts different sources, so the numbers differ. Google Scholar is usually the highest because it counts more kinds of documents, but it has no public interface, so this page cannot show it.</li>
+      <li><b>"Highest of the sources"</b> takes the largest of the available counts for each paper. It is the closest this page gets to a complete figure, but it is still a lower bound.</li>
+      <li><b>OpenAlex</b> gives the profile, h-index, i10 and the per-year chart. It can lag by days or weeks and can miss small or regional journals. <b>Crossref</b> counts only citations that publishers deposit, so it is often lower. <b>Semantic Scholar</b> limits how fast web pages can ask it, so it is checked on request, one paper at a time, for the 40 most cited papers.</li>
+      <li><b>Check the profile.</b> OpenAlex sometimes merges two people with similar names or splits one person in two. If papers are missing or foreign papers appear, add a second profile or use the DOI box.</li>
+      <li>Self-citations are not removed. Use these figures for a quick check, not for formal evaluation or hiring decisions.</li>
+    </ul>
+  </div>
+  <p class="note">Data comes straight from your browser to OpenAlex, Crossref and Semantic Scholar. VitastaIQ does not store what you search for. VitastaIQ is not affiliated with these services. <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>, <a href="https://www.crossref.org" target="_blank" rel="noopener">Crossref</a>, <a href="https://www.semanticscholar.org" target="_blank" rel="noopener">Semantic Scholar</a>.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var OA = 'https://api.openalex.org', CR = 'https://api.crossref.org', S2 = 'https://api.semanticscholar.org/graph/v1';
+  var MAXW = 1000, YEAR = new Date().getFullYear();
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { profiles: [], works: [], s2: 'ok', crN: 0, s2N: 0, mode: 'new', fetched: null };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return n == null ? 'n/a' : Number(n).toLocaleString('en-US'); }
+  function say(t, err) { var s = $('status'); s.textContent = t || ''; s.className = err ? 'err' : ''; }
+  function sid(u) { return String(u || '').split('/').pop(); }
+  function normDoi(d) { return String(d || '').replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').replace(/^doi:/i, '').trim().toLowerCase(); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function getJSON(url, opts) {
+    return fetch(url, opts).then(function (r) {
+      if (r.status === 429 || r.status === 402 || r.status === 403) { var e = new Error('limit'); e.code = r.status; throw e; }
+      if (!r.ok) { var e2 = new Error('http'); e2.code = r.status; throw e2; }
+      return r.json();
+    });
+  }
+  function explain(e) {
+    if (e && (e.code === 429 || e.code === 402 || e.code === 403)) return 'The free daily allowance for your connection is used up, or the service is busy. Please try again later.';
+    return 'Could not reach the data service. Check your connection and try again.';
+  }
+
+  /* ---------- search ---------- */
+  var ORCID = /^(?:https?:\/\/orcid\.org\/)?(\d{4}-\d{4}-\d{4}-\d{3}[\dX])$/i;
+  var AF = 'id,display_name,orcid,works_count,cited_by_count,last_known_institutions,summary_stats,updated_date,topics';
+
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var q = $('q').value.trim(); if (!q) return;
+    $('cands').innerHTML = ''; say('Searching…'); $('go').disabled = true;
+    var m = q.match(ORCID);
+    var p = m
+      ? getJSON(OA + '/authors/orcid:' + m[1].toUpperCase() + '?select=' + AF).then(function (a) { return [a]; })
+      : getJSON(OA + '/authors?search=' + encodeURIComponent(q) + '&per-page=8&select=' + AF).then(function (d) { return d.results; });
+    p.then(function (list) {
+      if (!list.length) { say('No profile found. Try the full name, or an ORCID.', true); return; }
+      say(list.length + ' profile' + (list.length > 1 ? 's' : '') + ' found. Choose the right one.');
+      renderCands(list);
+    }).catch(function (e) {
+      say(e && e.code === 404 ? 'No profile found for that ORCID.' : explain(e), true);
+    }).then(function () { $('go').disabled = false; });
+  });
+
+  function renderCands(list) {
+    var box = $('cands'); box.innerHTML = '';
+    list.forEach(function (a) {
+      var inst = (a.last_known_institutions && a.last_known_institutions[0]) ? a.last_known_institutions[0].display_name : 'Institution not listed';
+      var top = (a.topics && a.topics[0]) ? a.topics[0].display_name : '';
+      var ss = a.summary_stats || {};
+      var d = document.createElement('div'); d.className = 'glass cand';
+      d.innerHTML = '<div><h3>' + esc(a.display_name) + '</h3><small>' + esc(inst) + (top ? ' · ' + esc(top) : '') + '</small>' +
+        '<div class="chips"><span><b>' + fmt(a.works_count) + '</b> works</span><span><b>' + fmt(a.cited_by_count) + '</b> citations</span><span>h-index <b>' + fmt(ss.h_index) + '</b></span>' +
+        (a.orcid ? '<span>ORCID ' + esc(a.orcid.replace('https://orcid.org/', '')) + '</span>' : '') + '</div></div>';
+      var b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = st.mode === 'add' ? 'Add this profile' : 'Use this profile';
+      b.addEventListener('click', function () { choose(a); });
+      d.appendChild(b); box.appendChild(d);
+    });
+  }
+
+  function choose(a) {
+    if (st.mode === 'add') {
+      if (st.profiles.some(function (p) { return p.id === a.id; })) { say('That profile is already included.', true); return; }
+      st.profiles.push(a);
+    } else { st.profiles = [a]; }
+    st.mode = 'new'; $('cands').innerHTML = ''; load();
+  }
+
+  /* ---------- load works from the three sources ---------- */
+  function load() {
+    var ids = st.profiles.map(function (p) { return sid(p.id); }).join('|');
+    var wf = 'id,doi,title,type,publication_year,cited_by_count,counts_by_year,primary_location';
+    var works = [];
+    $('result').hidden = true; say('Loading papers from OpenAlex…');
+    function page(cursor) {
+      return getJSON(OA + '/works?filter=author.id:' + ids + '&per-page=200&sort=cited_by_count:desc&select=' + wf + '&cursor=' + encodeURIComponent(cursor)).then(function (d) {
+        d.results.forEach(function (w) {
+          works.push({
+            id: w.id, doi: normDoi(w.doi), title: w.title || '(untitled)', type: w.type || '', year: w.publication_year,
+            journal: (w.primary_location && w.primary_location.source && w.primary_location.source.display_name) || '',
+            oa: w.cited_by_count, cr: null, s2: null, cby: w.counts_by_year || [], manual: false
+          });
+        });
+        say('Loading papers from OpenAlex… ' + works.length);
+        if (d.meta.next_cursor && works.length < MAXW && d.results.length) return page(d.meta.next_cursor);
+      });
+    }
+    return page('*').then(function () {
+      st.works = works; st.fetched = new Date(); st.crN = 0; st.s2N = 0; st.s2 = 'ok'; $('s2btn').disabled = false;
+      render(); suggest();
+      return crossrefAll().then(function () { render(); say(''); });
+    }).catch(function (e) { say(explain(e), true); });
+  }
+
+  function chunk(a, n) { var o = []; for (var i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; }
+
+  function crossrefAll() {
+    var map = {}; st.works.forEach(function (w) { if (w.doi) map[w.doi] = w; });
+    var batches = chunk(Object.keys(map), 40), i = 0;
+    function next() {
+      if (i >= batches.length) return Promise.resolve();
+      var b = batches[i++]; say('Checking Crossref… ' + Math.min(i * 40, Object.keys(map).length));
+      var url = CR + '/works?rows=50&select=DOI,is-referenced-by-count&filter=' + b.map(function (d) { return 'doi:' + encodeURIComponent(d); }).join(',');
+      return getJSON(url).then(function (d) {
+        d.message.items.forEach(function (it) { var w = map[String(it.DOI).toLowerCase()]; if (w) { w.cr = it['is-referenced-by-count']; st.crN++; } });
+      }).catch(function () { /* leave n/a */ }).then(next);
+    }
+    return next();
+  }
+
+  /* Semantic Scholar blocks bulk requests from web pages and limits single ones,
+     so it is checked on request, one paper at a time, for the most cited papers. */
+  function s2Top() {
+    var btn = $('s2btn'), todo = st.works.filter(function (w) { return w.doi && w.s2 == null; })
+      .sort(function (a, b) { return (b.oa || 0) - (a.oa || 0); }).slice(0, 40), i = 0;
+    if (!todo.length) { say('Nothing left to check.'); return; }
+    btn.disabled = true; st.s2 = 'ok';
+    function next() {
+      if (i >= todo.length || st.s2 !== 'ok') return Promise.resolve();
+      var w = todo[i++]; say('Checking Semantic Scholar… ' + i + ' of ' + todo.length);
+      function one() { return fetch(S2 + '/paper/DOI:' + w.doi.split('/').map(encodeURIComponent).join('/') + '?fields=citationCount'); }
+      return one().then(function (r) { return r.status === 429 ? sleep(5000).then(one) : r; }).then(function (r) {
+        if (r.status === 429) { st.s2 = 'busy'; return; }
+        if (!r.ok) return;
+        return r.json().then(function (p) { if (p && p.citationCount != null) { w.s2 = p.citationCount; st.s2N++; } });
+      }).catch(function () { st.s2 = 'err'; }).then(function () { render(); return sleep(1200); }).then(next);
+    }
+    return next().then(function () { btn.disabled = false; say(st.s2 === 'busy' ? 'Semantic Scholar is busy right now. The counts found so far are shown. Try again in a minute.' : ''); });
+  }
+
+  /* ---------- suggest other profiles of the same person ---------- */
+  function toks(n) { return String(n || '').toLowerCase().replace(/[^a-z\u00c0-\u024f ]/g, ' ').split(/\s+/).filter(function (t) { return t.length > 1; }); }
+  function suggest() {
+    var box = $('sugg'); box.hidden = true; box.innerHTML = '';
+    var base = st.profiles[0], bt = toks(base.display_name).slice(0, 2);
+    var inst = {}; st.profiles.forEach(function (p) { (p.last_known_institutions || []).forEach(function (i) { inst[i.id] = 1; }); });
+    var orcids = st.profiles.map(function (p) { return p.orcid; }).filter(Boolean);
+    var have = {}; st.profiles.forEach(function (p) { have[p.id] = 1; });
+    if (bt.length < 2) return Promise.resolve();
+    return getJSON(OA + '/authors?search=' + encodeURIComponent(base.display_name) + '&per-page=25&select=' + AF).then(function (d) {
+      var list = d.results.filter(function (a) {
+        if (have[a.id]) return false;
+        var t = toks(a.display_name); if (!bt.every(function (x) { return t.indexOf(x) > -1; })) return false;
+        if (a.orcid && orcids.length && orcids.indexOf(a.orcid) < 0) return false;
+        return (a.last_known_institutions || []).some(function (i) { return inst[i.id]; });
+      });
+      if (!list.length) return;
+      box.innerHTML = '<h3>Possible other profiles of the same person</h3><small style="color:var(--muted)">Same name and institution. Add only the ones that are really yours.</small>';
+      list.forEach(function (a) {
+        var top = (a.topics && a.topics[0]) ? a.topics[0].display_name : 'no topic listed';
+        var r = document.createElement('div'); r.className = 'row';
+        r.innerHTML = '<div><b>' + esc(a.display_name) + '</b><small>' + esc(top) + ' · ' + fmt(a.works_count) + ' works · ' + fmt(a.cited_by_count) + ' citations' + (a.orcid ? ' · ORCID ' + esc(a.orcid.replace('https://orcid.org/', '')) : '') + '</small></div>';
+        var b = document.createElement('button'); b.className = 'btn sm'; b.type = 'button'; b.textContent = 'Add this profile';
+        b.addEventListener('click', function () { st.profiles.push(a); load(); });
+        r.appendChild(b); box.appendChild(r);
+      });
+      box.hidden = false;
+    }).catch(function () {});
+  }
+
+  /* ---------- render ---------- */
+  function src() { return document.querySelector('input[name=src]:checked').value; }
+  function used(w, s) {
+    if (s === 'oa') return w.oa; if (s === 'cr') return w.cr; if (s === 's2') return w.s2;
+    var v = [w.oa, w.cr, w.s2].filter(function (x) { return x != null; });
+    return v.length ? Math.max.apply(null, v) : null;
+  }
+  var KEEP = ['article', 'review', 'book', 'book-chapter', 'letter', 'editorial', 'reference-entry', 'report', 'dissertation'];
+  function vis() {
+    if (!$('onlyart').checked) return st.works;
+    return st.works.filter(function (w) { return w.manual || !w.type || KEEP.indexOf(w.type) > -1; });
+  }
+  function metrics(vals) {
+    var a = vals.filter(function (x) { return x != null; }).sort(function (x, y) { return y - x; }), h = 0, i10 = 0, t = 0;
+    a.forEach(function (c, i) { t += c; if (c >= i + 1) h = i + 1; if (c >= 10) i10++; });
+    return { total: t, h: h, i10: i10, n: a.length };
+  }
+
+  function render() {
+    var s = src(), W = vis();
+    $('result').hidden = false;
+    $('rname').textContent = st.profiles.map(function (p) { return p.display_name; }).join(' + ');
+    var ups = st.profiles.map(function (p) { return p.updated_date || ''; }).sort().pop();
+    $('rmeta').textContent = st.profiles.length + ' profile' + (st.profiles.length > 1 ? 's' : '') + ' · fetched ' + st.fetched.toLocaleString('en-GB') + (ups ? ' · OpenAlex record updated ' + ups.slice(0, 10) : '');
+    var m = metrics(W.map(function (w) { return used(w, s); }));
+    var five = 0, two = 0;
+    W.forEach(function (w) { w.cby.forEach(function (c) { if (c.year >= YEAR - 4) five += c.cited_by_count; if (c.year >= YEAR - 1) two += c.cited_by_count; }); });
+    var cards = [['Total citations', m.total], ['h-index', m.h], ['i10-index', m.i10], ['Papers', W.length], ['Citations since ' + (YEAR - 4), five, 'OpenAlex'], ['Citations since ' + (YEAR - 1), two, 'OpenAlex']];
+    $('cards').innerHTML = cards.map(function (c) { return '<div class="glass card"><div class="n">' + fmt(c[1]) + '</div><div class="l">' + esc(c[0]) + (c[2] ? ' (' + c[2] + ')' : '') + '</div></div>'; }).join('');
+    chart(W);
+    var parts = ['Crossref matched ' + W.filter(function (w) { return w.cr != null; }).length + ' of ' + W.filter(function (w) { return w.doi; }).length + ' papers with a DOI'];
+    parts.push(st.s2N ? 'Semantic Scholar checked for ' + W.filter(function (w) { return w.s2 != null; }).length + ' papers' : 'Semantic Scholar not checked yet');
+    if (W.length < st.works.length) parts.push((st.works.length - W.length) + ' datasets, software or preprints hidden');
+    if (st.works.length >= MAXW) parts.push('showing the ' + MAXW + ' most cited papers');
+    $('cover').textContent = parts.join(' · ') + '.';
+    rows();
+  }
+
+  function chart(W) {
+    var by = {}; W.forEach(function (w) { w.cby.forEach(function (c) { by[c.year] = (by[c.year] || 0) + c.cited_by_count; }); });
+    var yrs = []; for (var y = YEAR - 9; y <= YEAR; y++) yrs.push(y);
+    var mx = Math.max.apply(null, yrs.map(function (y) { return by[y] || 0; }).concat([1]));
+    var bw = 54, gap = 20, H = 150, pad = 14, svg = '';
+    yrs.forEach(function (y, i) {
+      var v = by[y] || 0, h = Math.round(v / mx * H), x = pad + i * (bw + gap);
+      svg += '<rect x="' + x + '" y="' + (H + 20 - h) + '" width="' + bw + '" height="' + h + '" rx="6" fill="url(#g)"></rect>' +
+        '<text x="' + (x + bw / 2) + '" y="' + (H + 14 - h) + '" text-anchor="middle" fill="#e9eef7" font-size="14">' + fmt(v) + '</text>' +
+        '<text x="' + (x + bw / 2) + '" y="' + (H + 42) + '" text-anchor="middle" fill="#8c9ab3" font-size="13">' + y + (y === YEAR ? '*' : '') + '</text>';
+    });
+    var width = pad * 2 + yrs.length * (bw + gap) - gap;
+    $('chart').innerHTML = '<div class="l" style="color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Citations per year (OpenAlex)</div>' +
+      '<svg viewBox="0 0 ' + width + ' ' + (H + 56) + '" role="img" aria-label="Citations per year bar chart"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3c5"/><stop offset="1" stop-color="#6aa8ff"/></linearGradient></defs>' + svg + '</svg>' +
+      '<div class="hint" style="margin:0 0 6px">* ' + YEAR + ' is the year so far.</div>';
+  }
+
+  function rows() {
+    var s = src(), f = $('filt').value.trim().toLowerCase(), so = $('sort').value;
+    var L = vis().filter(function (w) { return !f || (w.title + ' ' + w.journal).toLowerCase().indexOf(f) > -1; });
+    L.sort(function (a, b) {
+      if (so === 'year') return (b.year || 0) - (a.year || 0);
+      if (so === 'title') return a.title.localeCompare(b.title);
+      return (used(b, s) || 0) - (used(a, s) || 0);
+    });
+    $('count').textContent = L.length + ' of ' + vis().length + ' papers';
+    var cell = function (v) { return v == null ? '<td class="num na">n/a</td>' : '<td class="num">' + fmt(v) + '</td>'; };
+    $('rows').innerHTML = L.map(function (w) {
+      var link = w.doi ? 'https://doi.org/' + encodeURI(w.doi) : w.id;
+      return '<tr><td><a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(w.title) + '</a>' + (w.manual ? '<span class="tag">added</span>' : '') + (w.journal ? '<span class="jr">' + esc(w.journal) + '</span>' : '') + '</td>' +
+        '<td class="num">' + esc(w.year || '') + '</td>' + cell(w.oa) + cell(w.cr) + cell(w.s2) + '<td class="num best">' + fmt(used(w, s)) + '</td></tr>';
+    }).join('');
+  }
+
+  document.querySelectorAll('input[name=src]').forEach(function (r) { r.addEventListener('change', function () { if (st.works.length) render(); }); });
+  $('s2btn').addEventListener('click', s2Top);
+  $('onlyart').addEventListener('change', function () { if (st.works.length) render(); });
+  $('filt').addEventListener('input', rows);
+  $('sort').addEventListener('change', rows);
+
+  /* ---------- add profile / add DOI / CSV ---------- */
+  $('addprof').addEventListener('click', function () {
+    st.mode = 'add'; $('q').value = ''; $('q').focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    say('Search for the other profile, then choose "Add this profile".');
+  });
+
+  $('fd').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var d = normDoi($('doi').value); if (!d) return;
+    if (st.works.some(function (w) { return w.doi === d; })) { say('That paper is already in the list.', true); return; }
+    say('Looking up the DOI…');
+    getJSON(OA + '/works/https://doi.org/' + encodeURIComponent(d).replace(/%2F/g, '/') + '?select=id,doi,title,type,publication_year,cited_by_count,counts_by_year,primary_location').then(function (w) {
+      var item = { id: w.id, doi: d, title: w.title || d, type: w.type || '', year: w.publication_year, journal: (w.primary_location && w.primary_location.source && w.primary_location.source.display_name) || '', oa: w.cited_by_count, cr: null, s2: null, cby: w.counts_by_year || [], manual: true };
+      return getJSON(CR + '/works/' + d.split('/').map(encodeURIComponent).join('/')).then(function (c) { item.cr = c.message['is-referenced-by-count']; }).catch(function () {})
+        .then(function () { return getJSON(S2 + '/paper/DOI:' + d.split('/').map(encodeURIComponent).join('/') + '?fields=citationCount').then(function (p) { item.s2 = p.citationCount; }).catch(function () {}); })
+        .then(function () { st.works.push(item); $('doi').value = ''; render(); say('Paper added.'); });
+    }).catch(function (e) { say(e && e.code === 404 ? 'That DOI was not found in OpenAlex.' : explain(e), true); });
+  });
+
+  $('csv').addEventListener('click', function () {
+    var s = src(), q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var out = ['Title,Year,Journal,DOI,OpenAlex,Crossref,Semantic Scholar,Used'];
+    vis().forEach(function (w) { out.push([q(w.title), q(w.year), q(w.journal), q(w.doi), q(w.oa), q(w.cr), q(w.s2), q(used(w, s))].join(',')); });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + out.join('\n')], { type: 'text/csv' }));
+    a.download = 'citations.csv'; document.body.appendChild(a); a.click(); a.remove();
+  });
+})();
+</script>
+</body>
+</html>
